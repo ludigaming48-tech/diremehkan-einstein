@@ -538,11 +538,11 @@ export class World {
       }
     // the new rule's sign (shots 14-15)
     // unlit painted face: lit by the side sun it went grey-blue and the pictogram could not be read
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.04), new THREE.MeshBasicMaterial({ map: ctex("sign", 700, 520, (g) => fxSign(new Pen(g))), alphaTest: 0.5, color: 0xe6e6e6 }));
-    board.layers.set(NOINK);
-    board.position.set(SIGN_AT[0], D0 + 1.62, SIGN_AT[2] - 0.04); board.rotation.y = Math.PI;
+    const signBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.04), new THREE.MeshBasicMaterial({ map: ctex("sign", 700, 520, (g) => fxSign(new Pen(g))), alphaTest: 0.5, color: 0xe6e6e6 }));
+    signBoard.layers.set(NOINK);
+    signBoard.position.set(SIGN_AT[0], D0 + 1.62, SIGN_AT[2] - 0.04); signBoard.rotation.y = Math.PI;
     const back = new THREE.Mesh(new THREE.BoxGeometry(1.46, 1.1, 0.06), M.wood); back.position.set(SIGN_AT[0], D0 + 1.62, SIGN_AT[2] + 0.0);
-    this.sign.add(board, back);
+    this.sign.add(signBoard, back);
     for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.15, 0.12), M.wood); p.position.set(SIGN_AT[0] + s * 0.52, D0 + 1.07, SIGN_AT[2] + 0.07); this.sign.add(p); }
     this.sign.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
     R.add(this.sign);
