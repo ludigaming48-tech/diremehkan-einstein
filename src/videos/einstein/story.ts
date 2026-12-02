@@ -8,12 +8,12 @@
 // window [3.8, D0, 54.9]; room x -5.5..5.5, z 43..55 (clear of the street houses at |x| >= 6).
 export const FPS = 30;
 export const TOTAL = 1949; // floor(64.975 * 30); mix.wav 64.975 s
+export const D0 = 6.0; // ground height (m) — MUST be declared before DESK etc. below (TDZ: const used before declaration throws at module load)
 export const DESK: V3 = [0.5, D0, 52.8];
 export const AT_DESK: V3 = [0.5, D0, 51.7];
 export const AT_BOARD: V3 = [-3.5, D0, 53.9];
 export const AT_WINDOW: V3 = [3.8, D0, 53.9];
 export const CHAIR: V3 = [0.5, D0, 51.3];
-export const D0 = 6.0; // ground height (m)
 export const HALF = 27;
 export const FILES = [-1.65, -0.55, 0.55, 1.65];
 export const ROW_GAP = 1.3;
