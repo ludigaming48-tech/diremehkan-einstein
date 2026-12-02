@@ -1,6 +1,6 @@
 # einstein — serial "Yang Diremehkan, Ternyata…"
 
-Komposisi: `EinsteinShort` (Remotion 4 + Three.js, 1080×1920, 30 fps, 1875 frame = 62.500 dtk).
+Komposisi: `EinsteinShort` (Remotion 4 + Three.js, 1080×1920, 30 fps, 1949 frame = 64.967 dtk).
 Dibuat dari template Kentang v3 (`../template/`, lihat `../SETUP.md`).
 
 - Dunia 3D: `src/videos/einstein/` (world/paint/build/cast/lights/grade/story/words/Bridge).
@@ -16,19 +16,19 @@ Dibuat dari template Kentang v3 (`../template/`, lihat `../SETUP.md`).
    `ffmpeg -framerate 30 -i out/einstein/frames-%04d.jpg -i ../audio/mix.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest einstein-final.mp4`
    (lalu loudnorm -14 LUFS seperti Kentang v3 bila perlu).
 
-## Rentang chunk (dihitung dari TOTAL=1875, bukan copy-paste Kentang)
+## Rentang chunk (dihitung dari TOTAL=1949, bukan copy-paste Kentang)
 
 | chunk | range |
 |-------|-------|
-| | p01 0-187 |
-| | p02 188-375 |
-| | p03 376-563 |
-| | p04 564-751 |
-| | p05 752-939 |
-| | p06 940-1127 |
-| | p07 1128-1315 |
-| | p08 1316-1503 |
-| | p09 1504-1691 |
-| | p10 1692-1874 |
+| p01 | 0-194 |
+| p02 | 195-389 |
+| p03 | 390-584 |
+| p04 | 585-779 |
+| p05 | 780-974 |
+| p06 | 975-1169 |
+| p07 | 1170-1364 |
+| p08 | 1365-1559 |
+| p09 | 1560-1754 |
+| p10 | 1755-1948 |
 
 Tidak ada mining / crypto — ini render video biasa (Remotion + Three.js).

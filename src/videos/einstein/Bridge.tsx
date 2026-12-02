@@ -115,9 +115,9 @@ export const BridgeShort: React.FC = () => {
   if (!kit) return null;
   const flash = f >= FLASH_AT && f < FLASH_AT + 4 ? [1, 0.75, 0.45, 0.2][f - FLASH_AT] : 0;
   // kinetic word: one word at a time, white bold with a black outline, bottom-centre, timed to words.json.
-  // The year word renders as a big "1780" card (STUDY-KENTANG.md §6: the original shows 1708; we show 1780).
+  // The year word renders as a big "1952" card (STUDY.md §a.2: the offer year).
   const w = wordAt(f / 30);
-  const year = w === "1780";
+  const year = w === "1952";
   return (
     <AbsoluteFill style={{ background: "#cfe3f2" }}>
       {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} />)}

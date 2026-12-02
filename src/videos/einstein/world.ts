@@ -6,7 +6,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { staticFile } from "remotion";
 import { Batch, Strand, boxGeo, V, lam, buildTown, house, flagTex, Kit, Ray, kitClone } from "./build";
 import { beam, bed, rep, ctex, planksHD, beamHD, stoneHD, cobbleHD, grassHD, furrowHD, chainHD, waterNear, waterFar, cloudHD } from "./paint";
-import { Pen, fxSign, fxApothecary } from "./toon";
+import { Pen, fxSign } from "./toon";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, LFB, twoTone, untone } from "./shade";
 import { NOINK } from "./ink";
@@ -225,6 +225,111 @@ export class World {
     b.add(sandG, M.sand, new THREE.Matrix4().makeTranslation(PARK[0], D0 + 0.012, PARK[2]));
     b.build(R);
     buildTown(R, kit, sightLines());
+    // ---- Einstein's study, Princeton 1952 (room set inside the town square) ----
+    // Footprint x -5.5..5.5, z 43..55: clear of the street houses (fronts at |x| = 6) and the
+    // riverfront row (z <= 44.5, |x| >= 8.5). Walls 11 m so no sky shows over the back wall
+    // at the widest/highest cameras (S5a/S10a). Cameras look +z; the front stays open.
+    // (The Kentang apothecary sign + cupboard that stood here are removed — they sat inside the room.)
+    const rb = new Batch();
+    const Mplaster = lam("plasterHD", () => ({ map: stoneHD("plasterHD", ["#d8cbb2", "#cfc2a8", "#e0d5bf", "#c9bc9f"], "#b3a68c") }));
+    const Mfloor = lam("studyFloor", () => ({ map: beamHD() }));
+    const Mrug = lam("rug", () => ({ color: "#7a4a3a" }));
+    const Mpaper = lam("paper", () => ({ color: "#f6ecd2" }));
+    const Mshade = lam("lampshade", () => ({ color: "#2f6b4f" }));
+    const Mcurtain = lam("curtain", () => ({ color: "#8a3b3b" }));
+    // floor + rug (floor +0.012 over the street cobble; rug below the blob shadows at +0.018)
+    rb.add(quadUp(-5.5, 5.5, 43, 55, 5.5, 6, 0.012), Mfloor);
+    rb.add(quadUp(-2.5, 3.5, 49.8, 54.6, 3, 2.3, 0.014), Mrug);
+    // walls: back (z 54.9) + sides (x +-5.5); open front at z 43
+    rb.add(boxGeo(V(-5.5, D0, 54.9), V(5.5, D0 + 11, 55.15), 2), Mplaster);
+    rb.add(boxGeo(V(-5.65, D0, 43), V(-5.4, D0 + 11, 55), 2), Mplaster);
+    rb.add(boxGeo(V(5.4, D0, 43), V(5.65, D0 + 11, 55), 2), Mplaster);
+    // desk: top + 4 legs, at [0.5, D0, 52.8]
+    rb.add(boxGeo(V(-1.3, D0 + 1.05, 52.2), V(2.3, D0 + 1.15, 53.4), 1), M.wood);
+    for (const [lx, lz] of [[-1.15, 52.35], [2.15, 52.35], [-1.15, 53.25], [2.15, 53.25]] as const)
+      rb.add(boxGeo(V(lx - 0.06, D0, lz - 0.06), V(lx + 0.06, D0 + 1.05, lz + 0.06), 1), M.wood);
+    // chair BEHIND the desk (Einstein stands in FRONT of it; the chair is the "kursi" of shot 9)
+    rb.add(boxGeo(V(0.05, D0 + 0.72, 53.75), V(0.95, D0 + 0.8, 54.25), 1), M.wood);
+    rb.add(boxGeo(V(0.05, D0 + 0.8, 54.2), V(0.95, D0 + 1.7, 54.32), 1), M.wood);
+    for (const [lx, lz] of [[0.12, 53.82], [0.88, 53.82], [0.12, 54.18], [0.88, 54.18]] as const)
+      rb.add(boxGeo(V(lx - 0.05, D0, lz - 0.05), V(lx + 0.05, D0 + 0.72, lz + 0.05), 1), M.wood);
+    // books stack + blank papers + inkwell on the desk
+    const bookCols = ["#8a3b3b", "#2f5f6a", "#5d7a3a"];
+    bookCols.forEach((c, i) => rb.add(boxGeo(V(-1.0, D0 + 1.15 + i * 0.09, 52.5), V(-0.2, D0 + 1.24 + i * 0.09, 53.0), 1), lam(`deskBook${i}`, () => ({ color: c }))));
+    rb.add(boxGeo(V(1.2, D0 + 1.15, 52.5), V(1.9, D0 + 1.17, 53.1), 1), Mpaper);
+    rb.add(boxGeo(V(1.35, D0 + 1.17, 52.6), V(1.8, D0 + 1.19, 52.95), 1), Mpaper);
+    const ink = new THREE.CylinderGeometry(0.05, 0.06, 0.12, 10);
+    rb.add(ink, lam("inkwell", () => ({ color: "#1d1b22" })), new THREE.Matrix4().makeTranslation(1.95, D0 + 1.21, 52.45));
+    // desk lamp: base + stem + green cone shade
+    const lampBase = new THREE.CylinderGeometry(0.12, 0.14, 0.05, 12);
+    rb.add(lampBase, lam("lampbase", () => ({ color: "#3a3d47" })), new THREE.Matrix4().makeTranslation(1.95, D0 + 1.18, 53.05));
+    const lampStem = new THREE.CylinderGeometry(0.02, 0.02, 0.5, 8);
+    rb.add(lampStem, lam("lampstem", () => ({ color: "#3a3d47" })), new THREE.Matrix4().makeTranslation(1.95, D0 + 1.45, 53.05));
+    const lampShade = new THREE.ConeGeometry(0.28, 0.24, 16, 1, true);
+    rb.add(lampShade, Mshade, new THREE.Matrix4().makeTranslation(1.95, D0 + 1.8, 53.05));
+    // bookshelf on the left wall (x -5.4), z 46..50: carcass + 3 shelves + book spines
+    rb.add(boxGeo(V(-5.45, D0, 46), V(-5.1, D0 + 3.4, 50), 1), M.wood);
+    for (const sy of [0.85, 1.7, 2.55] as const)
+      rb.add(boxGeo(V(-5.42, D0 + sy, 46.1), V(-5.13, D0 + sy + 0.06, 49.9), 1), M.wood);
+    const shelfCols = ["#8a3b3b", "#2f5f6a", "#b5653f", "#5d7a3a", "#3f6fb5", "#7b5ac9"];
+    for (let s = 0; s < 3; s++) for (let k = 0; k < 9; k++) {
+      const w = 0.28 + ((s * 9 + k) % 3) * 0.05;
+      rb.add(boxGeo(V(-5.4, D0 + 0.08 + s * 0.85, 46.3 + k * 0.42), V(-5.16, D0 + 0.08 + s * 0.85 + w, 46.3 + k * 0.42 + 0.3), 1),
+        lam(`shelfBook${s}${k}`, () => ({ color: shelfCols[(s * 9 + k) % 6] })));
+    }
+    rb.build(R);
+    // blackboard on the back wall (left): chalk field equations. rotation.y = PI turns the plane
+    // to face the cameras (-z side); turning a sign around keeps its text readable (not mirrored).
+    const boardTex = ctex("blackboard", 1024, 600, (g) => {
+      g.fillStyle = "#2e4a3a"; g.fillRect(0, 0, 1024, 600);
+      g.fillStyle = "#f6f2e8"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = "bold 120px Georgia, serif"; g.fillText("E = mc²", 512, 180);
+      g.font = "bold 72px Georgia, serif"; g.fillText("Gμν = 8πG Tμν / c⁴", 512, 360);
+      g.strokeStyle = "#f6f2e8"; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(312, 268); g.lineTo(712, 268); g.stroke();
+    });
+    const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(3.56, 2.16, 0.06), M.wood);
+    boardFrame.position.set(-3.5, D0 + 2.3, 54.9);
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.0),
+      new THREE.MeshBasicMaterial({ map: boardTex, color: 0xe6e6e6 }));
+    board.layers.set(NOINK);
+    board.position.set(-3.5, D0 + 2.3, 54.86); board.rotation.y = Math.PI;
+    R.add(boardFrame, board);
+    // window on the back wall (right): bright plane + wood frame + sill + curtains
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.0),
+      new THREE.MeshBasicMaterial({ map: ctex("windowSky", 256, 256, (g) => {
+        const gr = g.createLinearGradient(0, 0, 0, 256);
+        gr.addColorStop(0, "#bcd8f2"); gr.addColorStop(0.7, "#e8f0f8"); gr.addColorStop(1, "#ffe9c0");
+        g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+        g.fillStyle = "#fff3d0"; g.beginPath(); g.arc(178, 62, 26, 0, Math.PI * 2); g.fill();
+      }), color: 0xffffff }));
+    win.layers.set(NOINK);
+    win.position.set(3.8, D0 + 2.6, 54.86); win.rotation.y = Math.PI;
+    R.add(win);
+    const frameRb = new Batch();
+    for (const [x0, y0, x1, y1] of [[2.44, 1.06, 5.16, 1.16], [2.44, 4.04, 5.16, 4.14], [2.44, 1.06, 2.54, 4.14], [5.06, 1.06, 5.16, 4.14],
+      [3.75, 1.06, 3.85, 4.14], [2.44, 2.55, 5.16, 2.65]] as const)
+      frameRb.add(boxGeo(V(x0, D0 + y0, 54.8), V(x1, D0 + y1, 54.88), 1), M.wood);
+    frameRb.add(boxGeo(V(2.4, D0 + 1.02, 54.78), V(5.2, D0 + 1.12, 54.92), 1), M.wood); // sill
+    frameRb.add(boxGeo(V(2.3, D0 + 1.0, 54.82), V(2.95, D0 + 4.3, 54.9), 1), Mcurtain); // curtains
+    frameRb.add(boxGeo(V(4.65, D0 + 1.0, 54.82), V(5.3, D0 + 4.3, 54.9), 1), Mcurtain);
+    frameRb.build(R);
+    // framed certificate on the back wall above the desk (fills the wide shots)
+    const certTex = ctex("certificate", 600, 450, (g) => {
+      g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 600, 450);
+      g.strokeStyle = "#2e2a36"; g.lineWidth = 6; g.strokeRect(18, 18, 564, 414);
+      g.lineWidth = 2; g.strokeRect(34, 34, 532, 382);
+      g.fillStyle = "#6a6558";
+      for (let i = 0; i < 6; i++) g.fillRect(120, 130 + i * 36, 360 - (i % 2) * 60, 10);
+      g.fillStyle = "#2e2a36"; g.font = "bold 44px Georgia, serif"; g.textAlign = "center"; g.fillText("PRINCETON", 300, 92);
+    });
+    const certFrame = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.06, 0.06), M.wood);
+    certFrame.position.set(0.5, D0 + 3.9, 54.9);
+    const cert = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9),
+      new THREE.MeshBasicMaterial({ map: certTex, color: 0xe6e6e6 }));
+    cert.layers.set(NOINK);
+    cert.position.set(0.5, D0 + 3.9, 54.86); cert.rotation.y = Math.PI;
+    R.add(certFrame, cert);
 
     // ---- potato field east of town (Kentang Parmentier): furrow strips + potato bushes in rows,
     // cypress row behind, PARIS sign at the gate; garden patch for the nobles' feast; sprouts near the
@@ -344,23 +449,6 @@ export class World {
     const parisPost = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.3, 0.12), M.wood);
     parisPost.position.set(GATE[0], D0 + 1.15, GATE[2]);
     R.add(parisBoard, parisBack, parisPost);
-    // apothecary (mortar) sign in the square, on posts at the street side (faces -z, toward street cameras)
-    const apothBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.04),
-      new THREE.MeshBasicMaterial({ map: ctex("apothecary", 700, 520, (g) => fxApothecary(new Pen(g))), alphaTest: 0.5, color: 0xe6e6e6 }));
-    apothBoard.layers.set(NOINK);
-    apothBoard.position.set(-4.5, D0 + 2.1, 52);
-    apothBoard.rotation.y = Math.PI;
-    const apothBack = new THREE.Mesh(new THREE.BoxGeometry(1.46, 1.1, 0.06), M.wood);
-    apothBack.position.set(-4.5, D0 + 2.1, 52.04);
-    for (const s of [-1, 1]) {
-      const pp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.2, 0.12), M.wood);
-      pp.position.set(-4.5 + s * 0.52, D0 + 1.1, 52); R.add(pp);
-    }
-    R.add(apothBoard, apothBack);
-    // wooden cupboard in the square (the child's cookie jar sits on top, shot 8) — west edge of the street, under the apothecary sign
-    const cup = new THREE.Mesh(boxGeo(V(-5.2, D0, 52.6), V(-4.0, D0 + 1.8, 53.1), 2), M.wood);
-    cup.castShadow = true; cup.receiveShadow = true; R.add(cup);
-
     // water: its own mesh so the ripples can drift
     // river: depression-angle gradient + sparse marks (textures.md 5.2 #4), sun visibility captured for the bridge shadow
     const wNear = waterNear(), wFar = waterFar();

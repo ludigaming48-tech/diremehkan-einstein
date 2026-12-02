@@ -57,6 +57,9 @@ export const PARENT: Outfit = { jacket: "#7b5ac9", pants: "#3b3f52", boots: "#5a
 /** Kentang Parmentier cast (STUDY-KENTANG.md §5): Parmentier white hair + glasses + blue coat + gold buttons;
  *  farmer red cap + brown coat; French guard blue coat + white cross-belt + shako; noblewoman blonde hair + dress. */
 export const PARMENTIER: Outfit = { jacket: "#2f5cb5", pants: "#3b3f52", boots: "#2e2a36", hat: "hair", hair: "#f2f0ea", buttons: "#e8c45a", glasses: true };
+/** Einstein (STUDY.md §a): 73, Princeton 1952 — wild white hair + white moustache, dark grey suit, no glasses
+ *  (the iconic look; the "hair" hat draws the white cap, the moustache is the white brush under the nose). */
+export const EINSTEIN: Outfit = { jacket: "#3a3d47", pants: "#2e2a36", boots: "#1d1b22", hat: "hair", hair: "#f2f0ea", moustache: "#f2f0ea", buttons: "#e8c45a" };
 export const FARMER: Outfit = { jacket: "#8a5a34", pants: "#4a3b2a", boots: "#4a3426", hat: "cap", cap: "#c22e2e" };
 export const GUARD: Outfit = { jacket: "#2f4fa0", pants: "#2e3a55", boots: "#1d1b22", hat: "shako", belt: "#f1efe6", buttons: "#e8c45a", rifle: true };
 export const NOBLE: Outfit = { jacket: "#c25a7a", pants: "#3b3f52", boots: "#5a3b2a", hat: "hair", hair: "#f2d06a", dress: "#e8b4c8" };
@@ -977,4 +980,33 @@ export const fxApothecary = (p: Pen) => {
   p.poly([[240, 240], [460, 240], [450, 268], [250, 268]], "#f6ecd2", 8);
   p.stroke([[400, 250], [470, 150]], 22, "#f6ecd2");
   p.dot(478, 142, 16, "#f6ecd2");
+};
+/** the offer letter on a 500 x 650 canvas: cream paper, "17 NOVEMBER 1952" header, text lines, red wax seal.
+ *  Only the factual date is written on it — no paraphrase, no quotation marks (STUDY.md §b). */
+export const fxLetter = (p: Pen) => {
+  const g = p.g;
+  p.poly(rrect(20, 16, 480, 634, 8), "#f6ecd2", 10);
+  g.fillStyle = "#2e2a36"; g.textAlign = "left"; g.textBaseline = "middle";
+  g.font = "bold 34px Georgia, serif"; g.fillText("17 NOVEMBER 1952", 52, 72);
+  g.strokeStyle = "#2e2a36"; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(52, 102); g.lineTo(448, 102); g.stroke();
+  g.fillStyle = "#6a6558";
+  for (let i = 0; i < 9; i++) { const w = 396 - (i % 3) * 52; g.fillRect(52, 140 + i * 34, w, 9); }
+  p.ell(392, 560, 42, 42, "#b03a2e", 7);
+  p.ell(392, 560, 26, 26, "#d42f2f", 0);
+};
+/** chalk equation on a 600 x 200 canvas: white chalk "E = mc²" with a faint underline, for the blackboard shot */
+export const fxChalk = (p: Pen) => {
+  const g = p.g;
+  g.fillStyle = "#f6f2e8"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = "bold 96px Georgia, serif"; g.fillText("E = mc²", 300, 88);
+  g.strokeStyle = "#f6f2e8"; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(150, 158); g.lineTo(450, 158); g.stroke();
+};
+/** desk name card on a 500 x 300 canvas: "Y. BEN-ZVI" — the chair's next occupant (STUDY.md §a.5) */
+export const fxNameCard = (p: Pen) => {
+  const g = p.g;
+  p.poly(rrect(16, 16, 484, 284, 10), "#f6ecd2", 10);
+  g.fillStyle = "#2e2a36"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = "bold 64px Georgia, serif"; g.fillText("Y. BEN-ZVI", 250, 150);
 };
