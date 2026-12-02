@@ -5,7 +5,7 @@
 // Cards, effects and blobs live on the NOINK layer so the world ink pass never outlines their quads.
 import * as THREE from "three";
 import {
-  Pen, bodyFront, bodySide, EINSTEIN,
+  Pen, bodyFront, bodySide, EINSTEIN, soldier, townsfolk,
   fxBurst, fxShadow, fxContact, fxLetter, fxChalk, fxNameCard,
   Outfit, Expr, FrontOpts, SideOpts,
 } from "./toon";
